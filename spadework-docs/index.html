@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spadework — App Architecture Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0f0f0f;
+    --bg2:       #161616;
+    --bg3:       #1e1e1e;
+    --border:    rgba(255,255,255,0.08);
+    --border2:   rgba(255,255,255,0.14);
+    --text:      #e8e6e0;
+    --text2:     #9a9890;
+    --text3:     #5a5855;
+    --accent:    #c8f060;
+    --accent2:   #a8d048;
+    --blue:      #5b9cf6;
+    --teal:      #3ecf8e;
+    --coral:     #f97b5a;
+    --purple:    #a78bfa;
+    --amber:     #fbbf24;
+    --mono:      'DM Mono', monospace;
+    --sans:      'DM Sans', sans-serif;
+    --radius:    8px;
+    --radius-lg: 12px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .logo {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .logo-name { color: var(--text); }
+  .logo-sub  { color: var(--text3); }
+  .header-meta {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* ── Layout ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3rem 2rem 6rem;
+  }
+
+  /* ── Section headers ── */
+  .section-intro {
+    margin-bottom: 2rem;
+  }
+  .section-intro h1 {
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.25;
+    margin-bottom: 0.5rem;
+  }
+  .section-intro h1 em {
+    color: var(--accent);
+    font-style: normal;
+    font-weight: 500;
+  }
+  .section-intro p {
+    font-size: 14px;
+    color: var(--text2);
+    max-width: 560px;
+  }
+
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 3rem 0 2.5rem;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Tab bar ── */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+  .tab {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color .15s, border-color .15s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── Diagram cards ── */
+  .diagram-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .layer { display: none; }
+  .layer.active { display: block; }
+
+  /* ── Info bar ── */
+  .info-bar {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: var(--mono);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 14px;
+    margin-top: 1rem;
+    min-height: 36px;
+    line-height: 1.5;
+    transition: color .2s;
+  }
+
+  /* ── App drill-down ── */
+  .breadcrumb {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 1.25rem;
+    min-height: 18px;
+  }
+  .breadcrumb .bc-link {
+    color: var(--text2);
+    cursor: pointer;
+    transition: color .15s;
+  }
+  .breadcrumb .bc-link:hover { color: var(--accent); }
+  .breadcrumb .bc-sep { margin: 0 6px; color: var(--text3); }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text3);
+    cursor: pointer;
+    margin-bottom: 1.25rem;
+    transition: color .15s;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .back-btn:hover { color: var(--accent); }
+
+  .app-header {
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .app-header-name {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .app-header-desc {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .files-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+  .file-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .file-card:hover {
+    border-color: var(--border2);
+    background: #222;
+  }
+  .file-card.active {
+    border-color: var(--accent);
+  }
+  .fc-type {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 4px;
+  }
+  .fc-path {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+    word-break: break-all;
+    line-height: 1.4;
+  }
+  .fc-line {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 5px;
+  }
+
+  .sub-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin: 1rem 0 6px;
+  }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── SVG overrides for dark theme ── */
+  svg text { fill: var(--text2); }
+  svg .node-box {
+    fill: var(--bg3);
+    stroke: var(--border2);
+    stroke-width: 0.5;
+  }
+  svg .node-box-blue   { fill: #0d1e33; stroke: #1a4a7a; }
+  svg .node-box-teal   { fill: #0a2018; stroke: #0f5e3f; }
+  svg .node-box-coral  { fill: #2a1008; stroke: #7a3010; }
+  svg .node-box-purple { fill: #1a1030; stroke: #5a3a9a; }
+  svg .node-box-amber  { fill: #221500; stroke: #7a5000; }
+  svg .node-box-green  { fill: #0f1f04; stroke: #3a6010; }
+  svg .node-label { fill: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; }
+  svg .node-sub   { fill: var(--text3); font-family: 'DM Sans', sans-serif; font-size: 11px; }
+  svg .node-group { cursor: pointer; }
+  svg .node-group:hover .node-box,
+  svg .node-group:hover .node-box-blue,
+  svg .node-group:hover .node-box-teal,
+  svg .node-group:hover .node-box-coral,
+  svg .node-group:hover .node-box-purple { opacity: 0.8; }
+  svg .dim-line { stroke: rgba(255,255,255,0.08); stroke-width: 0.5; fill: none; }
+  svg .dim-dash { stroke: rgba(255,255,255,0.08); stroke-width: 0.5; stroke-dasharray: 4 3; fill: none; }
+  svg .wire-blue   { stroke: #1a4a7a; stroke-width: 0.5; stroke-dasharray: 4 3; fill: none; }
+  svg .wire-teal   { stroke: #0f5e3f; stroke-width: 0.5; stroke-dasharray: 4 3; fill: none; }
+  svg .wire-coral  { stroke: #7a3010; stroke-width: 0.5; stroke-dasharray: 4 3; fill: none; }
+  svg .container-dash { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 0.5; stroke-dasharray: 6 3; }
+  svg .section-title { fill: var(--text3); font-family: 'DM Mono', monospace; font-size: 11px; }
+  svg .accent-text { fill: var(--accent); font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <span class="logo-name">spadework</span>
+    <span class="logo-sub">/ architecture explorer</span>
+  </div>
+  <div class="header-meta">taskflow · generic example project</div>
+</header>
+
+<main>
+
+  <div class="section-intro">
+    <h1>See the <em>whole picture</em><br>before writing a line</h1>
+    <p>An interactive map of how a Vue 3 + Django + PostgreSQL + Redis + Channels stack fits together — from the infrastructure layer down to individual files.</p>
+  </div>
+
+  <!-- ── SECTION 1: System overview ── -->
+  <div class="section-label">System overview</div>
+
+  <div class="tab-bar" id="tabs-system">
+    <button class="tab active" onclick="showSystemTab('infra')">Infrastructure</button>
+    <button class="tab" onclick="showSystemTab('request')">HTTP request</button>
+    <button class="tab" onclick="showSystemTab('websocket')">WebSocket</button>
+  </div>
+
+  <div class="diagram-card">
+
+    <!-- Infrastructure -->
+    <div id="sys-infra" class="layer active">
+      <svg width="100%" viewBox="0 0 860 440" role="img">
+        <title>Infrastructure overview</title>
+        <desc>Docker stack on DigitalOcean: Nginx routes to Vue static files, Gunicorn/Django, and Daphne. Django and Daphne share PostgreSQL and Redis.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <rect x="180" y="30" width="560" height="380" rx="14" class="container-dash"/>
+        <text x="460" y="22" text-anchor="middle" class="section-title">Docker — DigitalOcean droplet</text>
+
+        <g class="node-group" onclick="sysInfo('Browser or mobile client. Sends HTTPS requests and WebSocket upgrades. Vue 3 SPA runs here — built by Vite, served as static files by Nginx.')">
+          <rect x="20" y="190" width="120" height="44" rx="6" class="node-box"/>
+          <text x="80" y="208" text-anchor="middle" class="node-label" dominant-baseline="central">Browser</text>
+          <text x="80" y="225" text-anchor="middle" class="node-sub" dominant-baseline="central">HTTPS / WSS</text>
+        </g>
+        <line x1="140" y1="212" x2="198" y2="212" class="dim-line" marker-end="url(#arr)"/>
+
+        <g class="node-group" onclick="sysInfo('Nginx — reverse proxy and static file server. Port 80/443. Routes /api/* to Gunicorn, /ws/* to Daphne, everything else to the built Vue SPA. Handles SSL termination.')">
+          <rect x="200" y="184" width="140" height="56" rx="6" class="node-box-teal"/>
+          <text x="270" y="205" text-anchor="middle" class="node-label" dominant-baseline="central">Nginx</text>
+          <text x="270" y="223" text-anchor="middle" class="node-sub" dominant-baseline="central">reverse proxy · SSL</text>
+        </g>
+
+        <g class="node-group" onclick="sysInfo('Vue 3 — built by Vite into static files, served directly by Nginx. Composition API, Pinia stores, Vue Router, Axios with silent JWT refresh. No Node.js needed in production.')">
+          <rect x="390" y="60" width="160" height="56" rx="6" class="node-box-purple"/>
+          <text x="470" y="81" text-anchor="middle" class="node-label" dominant-baseline="central">Vue 3</text>
+          <text x="470" y="99" text-anchor="middle" class="node-sub" dominant-baseline="central">Vite · Pinia · Router</text>
+        </g>
+        <path d="M270 184 L270 140 L388 140 L388 88 L389 88" class="dim-dash" marker-end="url(#arr)"/>
+
+        <g class="node-group" onclick="sysInfo('Django 6 + Gunicorn — handles all HTTP API requests at /api/*. Django REST Framework serialises data, SimpleJWT handles auth tokens. Multiple Gunicorn workers handle concurrent requests.')">
+          <rect x="390" y="170" width="160" height="56" rx="6" class="node-box-blue"/>
+          <text x="470" y="191" text-anchor="middle" class="node-label" dominant-baseline="central">Django + Gunicorn</text>
+          <text x="470" y="209" text-anchor="middle" class="node-sub" dominant-baseline="central">DRF · SimpleJWT</text>
+        </g>
+        <path d="M340 212 L388 212" class="dim-dash" marker-end="url(#arr)"/>
+
+        <g class="node-group" onclick="sysInfo('Daphne — ASGI server for WebSocket connections at /ws/*. Runs Django Channels consumers. Each connected client holds an open WebSocket. Redis is the channel layer broker between Daphne workers.')">
+          <rect x="390" y="280" width="160" height="56" rx="6" class="node-box-coral"/>
+          <text x="470" y="301" text-anchor="middle" class="node-label" dominant-baseline="central">Daphne</text>
+          <text x="470" y="319" text-anchor="middle" class="node-sub" dominant-baseline="central">ASGI · Channels</text>
+        </g>
+        <path d="M270 240 L270 308 L388 308" class="dim-dash" marker-end="url(#arr)"/>
+
+        <g class="node-group" onclick="sysInfo('PostgreSQL — primary relational database. Stores all application data: users, tasks, comments, notifications. Runs in its own Docker container with a named volume so data survives container restarts.')">
+          <rect x="620" y="170" width="100" height="56" rx="6" class="node-box-amber"/>
+          <text x="670" y="191" text-anchor="middle" class="node-label" dominant-baseline="central">Postgres</text>
+          <text x="670" y="209" text-anchor="middle" class="node-sub" dominant-baseline="central">primary DB</text>
+        </g>
+        <line x1="550" y1="198" x2="618" y2="198" class="dim-line" marker-end="url(#arr)"/>
+        <path d="M670 280 L670 250 L670 226" class="dim-dash" marker-end="url(#arr)"/>
+
+        <g class="node-group" onclick="sysInfo('Redis — two roles: (1) Django Channels layer broker — routes WebSocket messages between Daphne workers so all connected clients in a group receive broadcasts, (2) optional cache for API responses.')">
+          <rect x="620" y="280" width="100" height="56" rx="6" class="node-box-green"/>
+          <text x="670" y="301" text-anchor="middle" class="node-label" dominant-baseline="central">Redis</text>
+          <text x="670" y="319" text-anchor="middle" class="node-sub" dominant-baseline="central">channels · cache</text>
+        </g>
+        <line x1="550" y1="308" x2="618" y2="308" class="dim-line" marker-end="url(#arr)"/>
+        <path d="M550 198 L600 198 L600 308 L618 308" class="dim-dash" marker-end="url(#arr)"/>
+      </svg>
+    </div>
+
+    <!-- HTTP Request -->
+    <div id="sys-request" class="layer">
+      <svg width="100%" viewBox="0 0 860 380" role="img">
+        <title>HTTP request lifecycle</title>
+        <desc>A GET request travels from the browser through Nginx, Gunicorn, Django URL router, ViewSet, Serializer, and PostgreSQL, then returns as JSON.</desc>
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <text x="430" y="22" text-anchor="middle" class="section-title">GET /api/tasks/ → JSON response</text>
+
+        <g class="node-group" onclick="sysInfo('Axios in Vue sends GET /api/tasks/ with Authorization: Bearer &lt;token&gt;. The JWT interceptor silently refreshes the token if it is close to expiry before the request goes out.')">
+          <rect x="20" y="50" width="130" height="56" rx="6" class="node-box"/>
+          <text x="85" y="71" text-anchor="middle" class="node-label" dominant-baseline="central">Vue · Axios</text>
+          <text x="85" y="89" text-anchor="middle" class="node-sub" dominant-baseline="central">GET /api/tasks/</text>
+        </g>
+        <line x1="150" y1="78" x2="178" y2="78" class="dim-line" marker-end="url(#arr2)"/>
+
+        <g class="node-group" onclick="sysInfo('Nginx matches location /api/ and proxy_passes to gunicorn:8000 on the internal Docker network. SSL terminates here — Gunicorn only ever sees plain HTTP. No IP caching issues if upstreams use container names.')">
+          <rect x="180" y="50" width="130" height="56" rx="6" class="node-box-teal"/>
+          <text x="245" y="71" text-anchor="middle" class="node-label" dominant-baseline="central">Nginx</text>
+          <text x="245" y="89" text-anchor="middle" class="node-sub" dominant-baseline="central">proxy_pass :8000</text>
+        </g>
+        <line x1="310" y1="78" x2="338" y2="78" class="dim-line" marker-end="url(#arr2)"/>
+
+        <g class="node-group" onclick="sysInfo('Django urls.py matches /api/tasks/ to a DRF Router-registered ViewSet. The Router generates list (GET/POST), detail (GET/PATCH/PUT/DELETE), and any custom actions automatically from a single ViewSet class registration.')">
+          <rect x="340" y="50" width="140" height="56" rx="6" class="node-box-blue"/>
+          <text x="410" y="71" text-anchor="middle" class="node-label" dominant-baseline="central">URL router</text>
+          <text x="410" y="89" text-anchor="middle" class="node-sub" dominant-baseline="central">urls.py · DRF Router</text>
+        </g>
+        <line x1="480" y1="78" x2="508" y2="78" class="dim-line" marker-end="url(#arr2)"/>
+
+        <g class="node-group" onclick="sysInfo('The ViewSet list() method runs. IsAuthenticated permission class checks the JWT. get_queryset() applies filters (e.g. tasks assigned to request.user). The queryset is passed to the serializer.')">
+          <rect x="510" y="50" width="130" height="56" rx="6" class="node-box-blue"/>
+          <text x="575" y="71" text-anchor="middle" class="node-label" dominant-baseline="central">ViewSet</text>
+          <text x="575" y="89" text-anchor="middle" class="node-sub" dominant-baseline="central">auth · queryset</text>
+        </g>
+        <line x1="640" y1="78" x2="668" y2="78" class="dim-line" marker-end="url(#arr2)"/>
+
+        <g class="node-group" onclick="sysInfo('The Serializer converts the Django ORM queryset into a Python dict, then into JSON. many=True for lists. Nested serializers handle related objects (e.g. the assignee user inside a task). Also validates data on POST/PATCH.')">
+          <rect x="670" y="50" width="130" height="56" rx="6" class="node-box-purple"/>
+          <text x="735" y="71" text-anchor="middle" class="node-label" dominant-baseline="central">Serializer</text>
+          <text x="735" y="89" text-anchor="middle" class="node-sub" dominant-baseline="central">ORM → JSON</text>
+        </g>
+
+        <path d="M735 106 L735 160 L410 160 L410 106" class="dim-dash" marker-end="url(#arr2)"/>
+        <text x="570" y="178" text-anchor="middle" class="section-title">SQL query → rows → model instances → JSON → HTTP 200</text>
+
+        <g class="node-group" onclick="sysInfo('PostgreSQL executes the SQL generated by Django ORM. Django hydrates the rows back into model instances. The serializer converts those instances to dicts. Gunicorn sends the JSON response back through Nginx to the browser.')">
+          <rect x="340" y="200" width="140" height="56" rx="6" class="node-box-amber"/>
+          <text x="410" y="221" text-anchor="middle" class="node-label" dominant-baseline="central">PostgreSQL</text>
+          <text x="410" y="239" text-anchor="middle" class="node-sub" dominant-baseline="central">SQL · rows</text>
+        </g>
+        <path d="M410 200 L410 160" class="dim-dash" marker-end="url(#arr2)"/>
+
+      </svg>
+    </div>
+
+    <!-- WebSocket -->
+    <div id="sys-websocket" class="layer">
+      <svg width="100%" viewBox="0 0 860 360" role="img">
+        <title>WebSocket connection flow</title>
+        <desc>A WebSocket connection is established from Vue through Nginx to Daphne. A Channels Consumer joins a channel group. Messages are broadcast via Redis to all group members.</desc>
+        <defs>
+          <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <text x="430" y="22" text-anchor="middle" class="section-title">new WebSocket(wss://…/ws/notifications/) → live push events</text>
+
+        <g class="node-group" onclick="sysInfo('Vue creates: new WebSocket(wss://domain/ws/notifications/). On open, sends a JSON auth token message so the consumer can identify the user. Receives events and updates the Pinia store reactively — no polling.')">
+          <rect x="20" y="60" width="140" height="56" rx="6" class="node-box-purple"/>
+          <text x="90" y="81" text-anchor="middle" class="node-label" dominant-baseline="central">Vue client</text>
+          <text x="90" y="99" text-anchor="middle" class="node-sub" dominant-baseline="central">new WebSocket()</text>
+        </g>
+        <line x1="160" y1="88" x2="198" y2="88" class="dim-line" marker-end="url(#arr3)"/>
+
+        <g class="node-group" onclick="sysInfo('Nginx upgrades the connection: passes Upgrade: websocket and Connection: Upgrade headers downstream. Location /ws/ block uses proxy_pass to the daphne container. proxy_http_version 1.1 is required — HTTP/1.0 does not support keep-alive.')">
+          <rect x="200" y="60" width="140" height="56" rx="6" class="node-box-teal"/>
+          <text x="270" y="81" text-anchor="middle" class="node-label" dominant-baseline="central">Nginx</text>
+          <text x="270" y="99" text-anchor="middle" class="node-sub" dominant-baseline="central">HTTP → WS upgrade</text>
+        </g>
+        <line x1="340" y1="88" x2="378" y2="88" class="dim-line" marker-end="url(#arr3)"/>
+
+        <g class="node-group" onclick="sysInfo('Daphne accepts the WebSocket and passes it to Django Channels routing.py. The URL pattern ws/notifications/ maps to NotificationConsumer. Daphne is the ASGI equivalent of Gunicorn — it handles the async protocol layer.')">
+          <rect x="380" y="60" width="140" height="56" rx="6" class="node-box-coral"/>
+          <text x="450" y="81" text-anchor="middle" class="node-label" dominant-baseline="central">Daphne</text>
+          <text x="450" y="99" text-anchor="middle" class="node-sub" dominant-baseline="central">ASGI · routing.py</text>
+        </g>
+        <line x1="520" y1="88" x2="558" y2="88" class="dim-line" marker-end="url(#arr3)"/>
+
+        <g class="node-group" onclick="sysInfo('NotificationConsumer: connect() adds socket to a user-specific channel group (e.g. user_42). disconnect() removes it. receive() handles incoming JSON from the client. group_send() broadcasts a message to every socket in the group.')">
+          <rect x="560" y="60" width="140" height="56" rx="6" class="node-box-blue"/>
+          <text x="630" y="81" text-anchor="middle" class="node-label" dominant-baseline="central">Consumer</text>
+          <text x="630" y="99" text-anchor="middle" class="node-sub" dominant-baseline="central">connect · receive</text>
+        </g>
+
+        <path d="M630 116 L630 180 L450 180 L450 116" class="dim-dash" marker-end="url(#arr3)"/>
+
+        <g class="node-group" onclick="sysInfo('Redis is the Channels layer. When group_send() is called, the message is published to Redis. Every Daphne worker subscribed to that group receives it and forwards it to the connected WebSocket client. This works across multiple Daphne workers.')">
+          <rect x="380" y="200" width="140" height="56" rx="6" class="node-box-green"/>
+          <text x="450" y="221" text-anchor="middle" class="node-label" dominant-baseline="central">Redis</text>
+          <text x="450" y="239" text-anchor="middle" class="node-sub" dominant-baseline="central">channel layer · pub/sub</text>
+        </g>
+
+        <g class="node-group" onclick="sysInfo('A post_save signal on Task fires when a task is assigned or updated. The signal handler calls channel_layer.group_send() targeting the assignee user group. The message is pushed immediately to any open browser tabs for that user.')">
+          <rect x="560" y="200" width="140" height="56" rx="6" class="node-box-blue"/>
+          <text x="630" y="221" text-anchor="middle" class="node-label" dominant-baseline="central">Django signal</text>
+          <text x="630" y="239" text-anchor="middle" class="node-sub" dominant-baseline="central">post_save → push</text>
+        </g>
+        <line x1="560" y1="228" x2="522" y2="228" class="dim-line" marker-end="url(#arr3)"/>
+        <path d="M630 200 L630 160 L630 116" class="dim-dash" marker-end="url(#arr3)"/>
+
+        <path d="M380 228 L270 228 L270 116" class="dim-dash" marker-end="url(#arr3)"/>
+        <text x="270" y="320" text-anchor="middle" class="section-title">↑ message received by Vue, Pinia store updated, UI re-renders</text>
+      </svg>
+    </div>
+
+    <div class="info-bar" id="info-system">Click any component to learn what it does.</div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- ── SECTION 2: App map ── -->
+  <div class="section-label">App map</div>
+
+  <div class="diagram-card">
+    <div class="breadcrumb" id="drillcrumb"></div>
+
+    <div id="drill-overview" class="layer active">
+      <svg width="100%" viewBox="0 0 860 380" role="img">
+        <title>App map — backend Django apps and Vue frontend sections</title>
+        <desc>Three Django apps (tasks, users, notifications) on the left. Three Vue frontend sections (dashboard, task detail, settings) on the right. Dashed wires show which frontend sections consume which backend apps.</desc>
+        <defs>
+          <marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <text x="215" y="22" text-anchor="middle" class="section-title">Django backend apps</text>
+        <text x="645" y="22" text-anchor="middle" class="section-title">Vue frontend sections</text>
+        <line x1="430" y1="10" x2="430" y2="370" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>
+
+        <g class="node-group" onclick="drillApp('tasks')">
+          <rect x="40" y="50" width="310" height="60" rx="6" class="node-box-blue"/>
+          <text x="195" y="73" text-anchor="middle" class="node-label" dominant-baseline="central">tasks</text>
+          <text x="195" y="93" text-anchor="middle" class="node-sub" dominant-baseline="central">models · views · serializers · urls · admin</text>
+        </g>
+
+        <g class="node-group" onclick="drillApp('users')">
+          <rect x="40" y="160" width="310" height="60" rx="6" class="node-box-teal"/>
+          <text x="195" y="183" text-anchor="middle" class="node-label" dominant-baseline="central">users</text>
+          <text x="195" y="203" text-anchor="middle" class="node-sub" dominant-baseline="central">custom user model · JWT auth · email login</text>
+        </g>
+
+        <g class="node-group" onclick="drillApp('notifications')">
+          <rect x="40" y="270" width="310" height="60" rx="6" class="node-box-coral"/>
+          <text x="195" y="293" text-anchor="middle" class="node-label" dominant-baseline="central">notifications</text>
+          <text x="195" y="313" text-anchor="middle" class="node-sub" dominant-baseline="central">WebSocket consumer · signals · persist</text>
+        </g>
+
+        <g class="node-group" onclick="drillFrontend('dashboard')">
+          <rect x="510" y="50" width="310" height="60" rx="6" class="node-box-purple"/>
+          <text x="665" y="73" text-anchor="middle" class="node-label" dominant-baseline="central">Dashboard view</text>
+          <text x="665" y="93" text-anchor="middle" class="node-sub" dominant-baseline="central">task list · status counts · quick-create</text>
+        </g>
+
+        <g class="node-group" onclick="drillFrontend('detail')">
+          <rect x="510" y="160" width="310" height="60" rx="6" class="node-box-purple"/>
+          <text x="665" y="183" text-anchor="middle" class="node-label" dominant-baseline="central">Task detail view</text>
+          <text x="665" y="203" text-anchor="middle" class="node-sub" dominant-baseline="central">edit · comments · assignee · live updates</text>
+        </g>
+
+        <g class="node-group" onclick="drillFrontend('settings')">
+          <rect x="510" y="270" width="310" height="60" rx="6" class="node-box-purple"/>
+          <text x="665" y="293" text-anchor="middle" class="node-label" dominant-baseline="central">Settings view</text>
+          <text x="665" y="313" text-anchor="middle" class="node-sub" dominant-baseline="central">profile · notification preferences</text>
+        </g>
+
+        <path d="M350 80 L508 80" class="wire-blue" marker-end="url(#arr4)"/>
+        <path d="M350 80 L440 80 L440 190 L508 190" class="wire-blue" marker-end="url(#arr4)"/>
+        <path d="M350 190 L508 190" class="wire-teal" marker-end="url(#arr4)"/>
+        <path d="M350 190 L440 190 L440 300 L508 300" class="wire-teal" marker-end="url(#arr4)"/>
+        <path d="M350 300 L508 300" class="wire-coral" marker-end="url(#arr4)"/>
+        <path d="M350 190 L440 190 L440 190" class="wire-teal"/>
+        <path d="M350 300 L440 300 L440 190 L508 190" class="wire-coral" marker-end="url(#arr4)"/>
+
+        <text x="430" y="358" text-anchor="middle" class="accent-text">↑ click any app or view to explore its files</text>
+      </svg>
+    </div>
+
+    <div id="drill-app" class="layer">
+      <button class="back-btn" onclick="goOverview()">← back to app map</button>
+      <div id="app-detail-panel"></div>
+    </div>
+
+    <div id="drill-frontend" class="layer">
+      <button class="back-btn" onclick="goOverview()">← back to app map</button>
+      <div id="fe-detail-panel"></div>
+    </div>
+
+    <div class="info-bar" id="info-drill">Click a backend app or frontend view to drill in.</div>
+  </div>
+
+</main>
+
+<footer>
+  spadework · penko.uk &nbsp;·&nbsp; generic example project — replace with your own spadework.json
+</footer>
+
+<script>
+const PROJECT = {
+  apps: {
+    tasks: {
+      label: 'tasks', colorClass: 'node-box-blue',
+      description: 'Core domain app. Owns the Task model and all CRUD operations.',
+      files: {
+        'models.py':      { path: 'backend/apps/tasks/models.py',      line: 1,  desc: 'Task model — fields: title, description, status, assignee (FK to users.CustomUser), due_date, created_at. Also TaskComment with task FK and author FK.' },
+        'serializers.py': { path: 'backend/apps/tasks/serializers.py', line: 1,  desc: 'TaskSerializer (full), TaskListSerializer (lighter, for list views), TaskCommentSerializer. Nested assignee field using UserSerializer.' },
+        'views.py':       { path: 'backend/apps/tasks/views.py',       line: 1,  desc: 'TaskViewSet — list, create, retrieve, update, destroy. Filtered by assignee or created_by query param. Permission class: IsAuthenticated.' },
+        'urls.py':        { path: 'backend/apps/tasks/urls.py',        line: 1,  desc: 'DRF Router registration: /api/tasks/, /api/tasks/<pk>/. Included in config/urls.py via include().' },
+        'admin.py':       { path: 'backend/apps/tasks/admin.py',       line: 1,  desc: 'TaskAdmin with list_display, list_filter, search_fields. Useful for data inspection and manual corrections.' },
+      }
+    },
+    users: {
+      label: 'users', colorClass: 'node-box-teal',
+      description: 'Custom user model extending AbstractBaseUser. Handles auth, registration, JWT.',
+      files: {
+        'models.py':      { path: 'backend/apps/users/models.py',      line: 1,  desc: 'CustomUser — email as username, UUID primary key, role field (admin/member). AUTH_USER_MODEL points here.' },
+        'serializers.py': { path: 'backend/apps/users/serializers.py', line: 1,  desc: 'UserSerializer, RegisterSerializer (validates invitation token), PasswordChangeSerializer.' },
+        'views.py':       { path: 'backend/apps/users/views.py',       line: 1,  desc: 'UserViewSet, RegisterView, MeView at /api/users/me/. JWT token endpoints handled by SimpleJWT — no custom token views needed.' },
+        'urls.py':        { path: 'backend/apps/users/urls.py',        line: 1,  desc: '/api/users/, /api/users/me/, /api/auth/token/, /api/auth/token/refresh/.' },
+        'backends.py':    { path: 'backend/apps/users/backends.py',    line: 1,  desc: 'EmailBackend — overrides Django default to authenticate via email field instead of username.' },
+      }
+    },
+    notifications: {
+      label: 'notifications', colorClass: 'node-box-coral',
+      description: 'Real-time push via Django Channels. Task assignment and comment events.',
+      files: {
+        'models.py':      { path: 'backend/apps/notifications/models.py',    line: 1, desc: 'Notification — user FK, message, read boolean, created_at. Persists events so offline users see them on next login.' },
+        'consumers.py':   { path: 'backend/apps/notifications/consumers.py', line: 1, desc: 'NotificationConsumer (AsyncWebsocketConsumer) — connect() joins user-specific group, disconnect() leaves, receive() handles client messages.' },
+        'routing.py':     { path: 'backend/apps/notifications/routing.py',   line: 1, desc: 'WebSocket URL patterns: ws/notifications/. Plugged into asgi.py URLRouter alongside HTTP routes.' },
+        'signals.py':     { path: 'backend/apps/notifications/signals.py',   line: 1, desc: 'post_save on Task and TaskComment — creates Notification records and fires channel_layer.group_send() to push live to connected clients.' },
+        'serializers.py': { path: 'backend/apps/notifications/serializers.py', line: 1, desc: 'NotificationSerializer for REST list endpoint /api/notifications/ — mark-read, unread count.' },
+      }
+    }
+  },
+  frontend: {
+    dashboard: {
+      label: 'Dashboard view',
+      description: 'Main landing page. Task list with filters, status counts, quick-create form.',
+      uses_apps: ['tasks', 'users'],
+      files: {
+        'DashboardView.vue': { path: 'frontend/src/views/DashboardView.vue',   line: 1, desc: 'Top-level route component. Fetches task list via taskStore on mount. Renders TaskList + StatusBar. Owns filter state.' },
+        'tasks.js (store)':  { path: 'frontend/src/stores/tasks.js',           line: 1, desc: 'Pinia tasks store — state: tasks[], loading, filters. Actions: fetchTasks(), createTask(), updateStatus(). Shared with Task detail view.' },
+        'TaskList.vue':      { path: 'frontend/src/components/TaskList.vue',   line: 1, desc: 'Renders TaskCard list. Handles sort/filter UI locally. Emits task:select to parent route.' },
+        'StatusBar.vue':     { path: 'frontend/src/components/StatusBar.vue',  line: 1, desc: 'Counts tasks by status (todo / in-progress / done). Reads from taskStore — no extra API call.' },
+      }
+    },
+    detail: {
+      label: 'Task detail view',
+      description: 'Full task editor. Single task, edit form, comment thread, assignee, live updates.',
+      uses_apps: ['tasks', 'users', 'notifications'],
+      files: {
+        'TaskDetailView.vue':      { path: 'frontend/src/views/TaskDetailView.vue',        line: 1, desc: 'Route: /tasks/:id. Fetches single task on mount. Owns edit form state. Renders CommentThread. Calls useNotifications composable.' },
+        'tasks.js (store)':        { path: 'frontend/src/stores/tasks.js',                 line: 1, desc: 'Shared with dashboard. Actions used here: fetchTask(id), updateTask(), addComment().' },
+        'CommentThread.vue':       { path: 'frontend/src/components/CommentThread.vue',    line: 1, desc: 'Lists TaskComments, renders CommentForm at bottom. Emits comment:added which calls addComment() in store.' },
+        'useNotifications.js':     { path: 'frontend/src/composables/useNotifications.js', line: 1, desc: 'Composable — opens WebSocket to ws/notifications/. Listens for task-update events and triggers store refresh. Auto-reconnects on disconnect.' },
+      }
+    },
+    settings: {
+      label: 'Settings view',
+      description: 'User profile editing and notification preferences.',
+      uses_apps: ['users', 'notifications'],
+      files: {
+        'SettingsView.vue':           { path: 'frontend/src/views/SettingsView.vue',                 line: 1, desc: 'Route: /settings. Two panels: ProfilePanel and NotificationPrefsPanel. Saves via userStore actions.' },
+        'user.js (store)':            { path: 'frontend/src/stores/user.js',                         line: 1, desc: 'Pinia user store — state: currentUser, preferences. Actions: fetchMe(), updateProfile(), updatePrefs(). Populated on login.' },
+        'NotificationPrefsPanel.vue': { path: 'frontend/src/components/NotificationPrefsPanel.vue', line: 1, desc: 'Checkbox list of notification event types (assigned, commented, status_changed). Calls updatePrefs() on save.' },
+      }
+    }
+  },
+  shared: {
+    'settings.py':       { path: 'backend/config/settings.py', line: 1, desc: 'INSTALLED_APPS, DATABASES, CHANNEL_LAYERS (Redis), CORS, AUTH_USER_MODEL, SIMPLE_JWT config, MEDIA_ROOT.' },
+    'urls.py':           { path: 'backend/config/urls.py',     line: 1, desc: 'Root URL conf — includes each app urls.py under /api/ prefix. Includes SimpleJWT token endpoints.' },
+    'asgi.py':           { path: 'backend/config/asgi.py',     line: 1, desc: 'ASGI app — wraps Django with Channels URLRouter. HTTP routes go to Django, /ws/ routes go to Channels consumers.' },
+    'docker-compose.yml':{ path: 'docker-compose.yml',          line: 1, desc: 'Six containers: nginx, frontend (Node build), backend (gunicorn), daphne, redis, postgres. Named volumes for DB persistence.' },
+    'nginx.conf':        { path: 'nginx/nginx.conf',            line: 1, desc: '/api/ → gunicorn:8000, /ws/ → daphne:9001, / → Vue static files. Use container names in upstream blocks, not IPs.' },
+  }
+};
+
+function sysInfo(msg) {
+  document.getElementById('info-system').textContent = msg;
+}
+
+function showSystemTab(name) {
+  document.querySelectorAll('#sys-infra, #sys-request, #sys-websocket').forEach(l => l.classList.remove('active'));
+  document.getElementById('sys-' + name).classList.add('active');
+  document.querySelectorAll('#tabs-system .tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('info-system').textContent = 'Click any component to learn what it does.';
+}
+
+function setDrillInfo(msg) {
+  document.getElementById('info-drill').textContent = msg;
+}
+
+function showDrillLayer(name) {
+  document.querySelectorAll('#drill-overview, #drill-app, #drill-frontend').forEach(l => l.classList.remove('active'));
+  document.getElementById('drill-' + name).classList.add('active');
+}
+
+function goOverview() {
+  showDrillLayer('overview');
+  document.getElementById('drillcrumb').innerHTML = '';
+  setDrillInfo('Click a backend app or frontend view to drill in.');
+}
+
+function fileCardHTML(label, file) {
+  const safeDesc = file.desc.replace(/'/g, '&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return `<div class="file-card" onclick="setDrillInfo('${label} — ${safeDesc}')">
+    <div class="fc-type">${label}</div>
+    <div class="fc-path">${file.path}</div>
+    <div class="fc-line">line ${file.line}</div>
+  </div>`;
+}
+
+function drillApp(appId) {
+  const app = PROJECT.apps[appId];
+  const usedBy = Object.entries(PROJECT.frontend)
+    .filter(([,fe]) => fe.uses_apps.includes(appId))
+    .map(([id, fe]) => `<span class="tag" onclick="drillFrontend('${id}')">${fe.label} ↗</span>`)
+    .join('');
+
+  document.getElementById('app-detail-panel').innerHTML = `
+    <div class="app-header">
+      <div class="app-header-name">${app.label}</div>
+      <div class="app-header-desc">${app.description}</div>
+    </div>
+    <div class="sub-label">Backend files</div>
+    <div class="files-grid">${Object.entries(app.files).map(([k,f]) => fileCardHTML(k,f)).join('')}</div>
+    <div class="sub-label" style="margin-top:1.25rem">Used by frontend sections</div>
+    <div class="tag-row">${usedBy || '<span style="font-size:12px;color:var(--text3)">None</span>'}</div>
+  `;
+  showDrillLayer('app');
+  document.getElementById('drillcrumb').innerHTML =
+    `<span class="bc-link" onclick="goOverview()">app map</span><span class="bc-sep">›</span>${app.label}`;
+  setDrillInfo('Click a file card to see what it contains.');
+}
+
+function drillFrontend(feId) {
+  const fe = PROJECT.frontend[feId];
+  const appTags = fe.uses_apps
+    .map(id => `<span class="tag" onclick="drillApp('${id}')">${id} ↗</span>`)
+    .join('');
+
+  document.getElementById('fe-detail-panel').innerHTML = `
+    <div class="app-header">
+      <div class="app-header-name">${fe.label}</div>
+      <div class="app-header-desc">${fe.description}</div>
+    </div>
+    <div class="sub-label">Frontend files</div>
+    <div class="files-grid">${Object.entries(fe.files).map(([k,f]) => fileCardHTML(k,f)).join('')}</div>
+    <div class="sub-label" style="margin-top:1.25rem">Calls these backend apps</div>
+    <div class="tag-row">${appTags}</div>
+    <div class="sub-label" style="margin-top:1.25rem">Shared config</div>
+    <div class="files-grid">${Object.entries(PROJECT.shared).map(([k,f]) => fileCardHTML(k,f)).join('')}</div>
+  `;
+  showDrillLayer('frontend');
+  document.getElementById('drillcrumb').innerHTML =
+    `<span class="bc-link" onclick="goOverview()">app map</span><span class="bc-sep">›</span>${fe.label}`;
+  setDrillInfo('Click a file card to see what it contains.');
+}
+
+goOverview();
+</script>
+</body>
+</html>
